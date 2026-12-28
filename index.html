@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="sd" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DNA News</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;700&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --red:#c8102e; --ink:#161616; --bg:#f4f4f4; --card:#fff; --muted:#666; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--ink); font-family:'Noto Naskh Arabic',serif; line-height:1.8; }
+  body.ur { font-family:'Noto Nastaliq Urdu',serif; line-height:2.3; }
+  body.en { font-family:Inter,sans-serif; line-height:1.6; }
+  header { background:var(--ink); color:#fff; border-bottom:4px solid var(--red); }
+  .wrap { max-width:1000px; margin:auto; padding:0 16px; }
+  .top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:12px 0; }
+  .logo { font:700 26px Inter,sans-serif; direction:ltr; }
+  .logo span { background:var(--red); padding:2px 8px; border-radius:4px; margin-right:4px; }
+  button { font:inherit; cursor:pointer; border:1px solid #888; background:transparent; color:inherit; border-radius:20px; padding:2px 14px; }
+  button.active { background:var(--red); border-color:var(--red); color:#fff; }
+  nav { display:flex; gap:8px; overflow-x:auto; padding:12px 0; }
+  nav button { white-space:nowrap; }
+  main { padding-bottom:32px; }
+  .grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); }
+  article { background:var(--card); border-radius:8px; overflow:hidden; box-shadow:0 1px 4px #0001; }
+  article:first-child { grid-column:1/-1; border-top:4px solid var(--red); }
+  article img, article video { width:100%; max-height:420px; object-fit:cover; display:block; }
+  .body { padding:12px 16px 16px; }
+  .meta { color:var(--muted); font-size:13px; }
+  h2 { font-size:20px; margin:4px 0; }
+  footer { background:var(--ink); color:#ccc; text-align:center; padding:20px; font-size:14px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div class="logo"><span>DNA</span>News</div>
+    <div id="langs">
+      <button data-lang="sd">سنڌي</button>
+      <button data-lang="ur">اردو</button>
+      <button data-lang="en">English</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav id="cats"></nav>
+  <main><div class="grid" id="news"></div></main>
+</div>
+
+<footer>© <span id="year"></span> DNA News — Daily News Affairs</footer>
+
+<script>
+// ===== خبرون هتي شامل ڪريو (نئين خبر سڀ کان مٿي) =====
+// category: pakistan, sindh, world, sports
+// image يا video: فائل جو نالو، مثال "photo1.jpg" (خالي به ڇڏي سگهو ٿا)
+const NEWS = [
+  {
+    category: "sindh", date: "2026-12-28", image: "", video: "",
+    sd: { title: "نموني سرخي: هتي پنهنجي خبر لکو", text: "هي صرف نمونو آهي. خبر جو تفصيل هتي لکو." },
+    ur: { title: "نمونہ سرخی: یہاں اپنی خبر لکھیں", text: "یہ صرف نمونہ ہے۔ خبر کی تفصیل یہاں لکھیں۔" },
+    en: { title: "Sample headline: write your story here", text: "This is only a sample. Add the story details here." }
+  },
+  {
+    category: "pakistan", date: "2026-12-28", image: "", video: "",
+    sd: { title: "نموني خبر ٻي", text: "هي به صرف نمونو آهي." },
+    ur: { title: "دوسری نمونہ خبر", text: "یہ بھی صرف نمونہ ہے۔" },
+    en: { title: "Second sample story", text: "This is also a sample." }
+  }
+];
+
+const CATS = {
+  all:      { sd:"سڀ خبرون", ur:"تمام خبریں", en:"All" },
+  pakistan: { sd:"پاڪستان", ur:"پاکستان", en:"Pakistan" },
+  sindh:    { sd:"سنڌ", ur:"سندھ", en:"Sindh" },
+  world:    { sd:"دنيا", ur:"دنیا", en:"World" },
+  sports:   { sd:"رانديون", ur:"کھیل", en:"Sports" }
+};
+const EMPTY = { sd:"ڪا خبر ناهي", ur:"کوئی خبر نہیں", en:"No news yet" };
+
+let lang = "sd", cat = "all";
+try { const s = localStorage.getItem("lang"); if (["sd","ur","en"].includes(s)) lang = s; } catch (e) {}
+
+function el(tag, text, cls) {
+  const n = document.createElement(tag);
+  if (text) n.textContent = text;
+  if (cls) n.className = cls;
+  return n;
+}
+
+function render() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "en" ? "ltr" : "rtl";
+  document.body.className = lang;
+  document.querySelectorAll("#langs button").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+
+  const nav = document.getElementById("cats");
+  nav.replaceChildren(...Object.keys(CATS).map(k => {
+    const b = el("button", CATS[k][lang], k === cat ? "active" : "");
+    b.onclick = () => { cat = k; render(); };
+    return b;
+  }));
+
+  const list = NEWS.filter(n => cat === "all" || n.category === cat);
+  const box = document.getElementById("news");
+  box.replaceChildren(...list.map(n => {
+    const a = el("article");
+    if (n.video) { const v = el("video"); v.src = n.video; v.controls = true; a.append(v); }
+    else if (n.image) { const i = el("img"); i.src = n.image; i.alt = n[lang].title; a.append(i); }
+    const body = el("div", "", "body");
+    body.append(
+      el("div", CATS[n.category][lang] + " • " + n.date, "meta"),
+      el("h2", n[lang].title),
+      el("p", n[lang].text)
+    );
+    a.append(body);
+    return a;
+  }));
+  if (!list.length) box.append(el("p", EMPTY[lang]));
+}
+
+document.querySelectorAll("#langs button").forEach(b => b.onclick = () => {
+  lang = b.dataset.lang;
+  try { localStorage.setItem("lang", lang); } catch (e) {}
+  render();
+});
+document.getElementById("year").textContent = new Date().getFullYear();
+render();
+</script>
+</body>
+</html>
